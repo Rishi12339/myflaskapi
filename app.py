@@ -1,3 +1,4 @@
+
 from flask import Flask, request, jsonify, send_file
 import pandas as pd
 import numpy as np
@@ -37,7 +38,7 @@ def fast_reorder(df):
         dist_all = haversine(lat[last], lon[last], lat, lon)
 
         # Ignore visited rows
-        dist_all[visited] = np.inf  
+        dist_all[visited] = np.inf
 
         next_point = np.argmin(dist_all)
         order.append(next_point)
@@ -80,9 +81,13 @@ def process_file():
 
     distances = np.zeros(len(df))
     distances[1:] = haversine(lat[:-1], lon[:-1], lat[1:], lon[1:])
-    df["Distance [m]"] = np.round(distances, 2)
 
-    df["Remarks"] = ""
+    df["Point Distance [m]"] = np.round(distances, 2)
+
+    # Calculate cumulative distance
+    df["Cumulative Dist. [m]"] = np.round(
+        df["Point Distance [m]"].cumsum(), 2
+    )
 
     # ---------------- FORCE EXACT COLUMN ORDER ----------------
     df = df.reindex(columns=[
@@ -92,8 +97,8 @@ def process_file():
         "Longitude",
         "Altitude",
         "Name",
-        "Distance [m]",
-        "Remarks"
+        "Point Distance [m]",
+        "Cumulative Dist. [m]"
     ])
 
     # ---------- Export Excel ----------
